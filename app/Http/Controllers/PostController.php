@@ -47,7 +47,7 @@ class PostController extends Controller
         // Save the new post to the database
         $newPost->save();
         // Redirect to the posts index page with a success message
-        return redirect()->route('posts.show', $newPost->id);
+        return redirect()->route('posts.show', $newPost->id)->with('success', 'Post created successfully!');
 
     }
 
