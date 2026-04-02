@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PostController extends Controller
 {
@@ -39,12 +40,16 @@ class PostController extends Controller
         // The validation rules are defined in a separate method for reusability
         $request->validate($this->validationRules());
 
+        // Récupérer l'image téléchargée et la stocker dans le dossier public/posts
+        $image = Storage::disk('public')->put('posts', $request->file('image'));
+
         // Create a new post
         $newPost = new Post();
 
         // Set the post attributes from the request
         $newPost->title = $request->input('title');
         $newPost->content = $request->input('content');
+        $newPost->image = $image; // Store the image path in the database
         $newPost->user_id = $request->input('user_id'); // Assuming the form has a dropdown for selecting the author
         $newPost->category_id = $request->input('category_id'); // Assuming the form has a dropdown for selecting the category
 
@@ -96,6 +101,7 @@ class PostController extends Controller
             'content' => 'required|min:10',
             'user_id' => 'required|exists:users,id',
             'category_id' => 'required|exists:categories,id',
+            'image' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048', // Validate that the uploaded file is an image and limit the size to 2MB
         ];
     }
 }

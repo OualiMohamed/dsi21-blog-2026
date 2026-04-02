@@ -2,7 +2,7 @@
 
 @section('content')
     <h2 class="py-4">New Post</h2>
-    <form action="{{ route('posts.store') }}" method="POST">
+    <form action="{{ route('posts.store') }}" method="POST" enctype="multipart/form-data">
         <div class="mb-3">
             <label for="title" class="form-label">Title</label>
             <input type="text" class="form-control @error('title') is-invalid @enderror" id="title" name="title"
@@ -15,6 +15,13 @@
             <label for="content" class="form-label">Content</label>
             <textarea class="form-control" id="content" name="content" rows="5" placeholder="Enter content">{{ old('content') }}</textarea>
             @error('content')
+                <small class="text-danger">{{ $message }}</small>
+            @enderror
+        </div>
+        <div class="mb-3">
+            <label for="image" class="form-label">Image URL</label>
+            <input type="file" class="form-control" id="image" name="image">
+            @error('image')
                 <small class="text-danger">{{ $message }}</small>
             @enderror
         </div>
@@ -37,10 +44,6 @@
                         {{ $category->name }}</option>
                 @endforeach
             </select>
-        </div>
-        <div class="mb-3">
-            <label for="image" class="form-label">Image URL</label>
-            <input type="file" class="form-control" id="image" name="image">
         </div>
         @csrf
         <button type="submit" class="btn btn-primary">Create Post</button>
