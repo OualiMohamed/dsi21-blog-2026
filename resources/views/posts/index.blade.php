@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
+    <a href="{{ route('posts.create') }}" class="btn btn-primary mb-3">New Post</a>
+    <h2>Posts</h2>
     <table class="table">
         <thead>
             <tr>

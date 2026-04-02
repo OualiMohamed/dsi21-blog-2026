@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Post;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class PostController extends Controller
@@ -21,7 +23,11 @@ class PostController extends Controller
      */
     public function create()
     {
-        //
+        // Récupérer la liste des utilisateurs pour le dropdown
+        $authors = User::all();
+        // Récupérer les catégories pour le dropdown
+        $categories = Category::all();
+        return view('posts.create', compact('authors', 'categories'));
     }
 
     /**
@@ -29,7 +35,20 @@ class PostController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        // Create a new post
+        $newPost = new Post();
+
+        // Set the post attributes from the request
+        $newPost->title = $request->input('title');
+        $newPost->content = $request->input('content');
+        $newPost->user_id = $request->input('user_id'); // Assuming the form has a dropdown for selecting the author
+        $newPost->category_id = $request->input('category_id'); // Assuming the form has a dropdown for selecting the category
+
+        // Save the new post to the database
+        $newPost->save();
+        // Redirect to the posts index page with a success message
+        return redirect()->route('posts.show', $newPost->id);
+
     }
 
     /**
