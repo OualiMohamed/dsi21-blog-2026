@@ -36,12 +36,8 @@ class PostController extends Controller
     public function store(Request $request)
     {
         // Validate the incoming request data
-        $request->validate([
-            'title' => 'required|min:5',
-            'content' => 'required|min:10',
-            'user_id' => 'required|exists:users,id',
-            'category_id' => 'required|exists:categories,id',
-        ]);
+        // The validation rules are defined in a separate method for reusability
+        $request->validate($this->validationRules());
 
         // Create a new post
         $newPost = new Post();
@@ -90,5 +86,16 @@ class PostController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    // validation rules for creating/updating a post
+    private function validationRules()
+    {
+        return [
+            'title' => 'required|min:5',
+            'content' => 'required|min:10',
+            'user_id' => 'required|exists:users,id',
+            'category_id' => 'required|exists:categories,id',
+        ];
     }
 }
