@@ -74,7 +74,13 @@ class PostController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        // Récupérer le post à éditer
+        $post = Post::findOrFail($id);
+        // Récupérer la liste des utilisateurs pour le dropdown
+        $authors = User::all();
+        // Récupérer les catégories pour le dropdown
+        $categories = Category::all();
+        return view('posts.edit', compact('post', 'authors', 'categories'));
     }
 
     /**
@@ -82,7 +88,34 @@ class PostController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        // validate the incoming request data
+        $request->validate($this->validationRules());
+
+        // Récupérer le post à mettre à jour
+        $post = Post::findOrFail($id);
+
+        // Récupérer l'image téléchargée et la stocker dans le dossier public/posts
+        if ($request->hasFile('image')) {
+            // Supprimer l'ancienne image si elle existe
+            $oldImage = $post->image;
+            if (Storage::disk('public')->exists($oldImage)) {
+                Storage::disk('public')->delete($post->image);
+            }
+            // Stocker la nouvelle image
+            $newImage = Storage::disk('public')->put('posts', $request->file('image'));
+            $post->image = $newImage; // Update the image path in the database
+        }
+        // Update the post attributes from the request
+        $post->title = $request->input('title');
+        $post->content = $request->input('content');
+        $post->user_id = $request->input('user_id'); // Assuming the form has a dropdown for selecting the author
+        $post->category_id = $request->input('category_id'); // Assuming the form has a dropdown for selecting the category
+
+        // Save the updated post to the database
+        $post->save();
+
+        // Redirect to the post show page with a success message
+        return redirect()->route('posts.show', $post->id)->with('success', 'Post updated successfully!');
     }
 
     /**
